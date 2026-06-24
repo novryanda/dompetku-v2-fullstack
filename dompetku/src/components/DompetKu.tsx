@@ -110,6 +110,18 @@ interface FormModalProps {
   onAddCat?: () => void;
 }
 
+interface CategoryFormData {
+  name: string;
+  allocated: number;
+  icon: string;
+}
+
+interface CatFormProps {
+  onSubmit: (data: CategoryFormData) => Promise<void> | void;
+  onClose: () => void;
+  edit?: Partial<CategoryFormData>;
+}
+
 // ─── Small Components ───────────────────────────────────────
 function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -678,7 +690,7 @@ function FormModal({ title, onClose, onSubmit, type, sources, categories, onAddS
 }
 
 // ─── Category Form ──────────────────────────────────────────
-function CatForm({ onSubmit, onClose, edit }: any) {
+function CatForm({ onSubmit, onClose, edit }: CatFormProps) {
   const [name, setName] = useState(edit?.name || "");
   const [allocated, setAlloc] = useState<number | "">(edit?.allocated || "");
   const [icon, setIcon] = useState(edit?.icon || "wallet");
