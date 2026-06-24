@@ -87,6 +87,29 @@ interface FinanceData {
   transactions: any[];
 }
 
+type TransactionFormType = "income" | "expense" | "transfer";
+
+interface TransactionFormData {
+  amount: number;
+  description: string;
+  date: string;
+  sourceId?: string;
+  categoryId?: string;
+  fromCategoryId?: string;
+  toCategoryId?: string;
+}
+
+interface FormModalProps {
+  title: string;
+  onClose: () => void;
+  onSubmit: (data: TransactionFormData) => Promise<void> | void;
+  type: TransactionFormType;
+  sources?: any[];
+  categories?: any[];
+  onAddSrc?: () => void;
+  onAddCat?: () => void;
+}
+
 // ─── Small Components ───────────────────────────────────────
 function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -608,7 +631,7 @@ function TxRow({ tx, data, last, show, onDel, confirm }: any) {
 }
 
 // ─── Form Modal (Income / Expense / Transfer) ───────────────
-function FormModal({ title, onClose, onSubmit, type, sources, categories, onAddSrc, onAddCat }: any) {
+function FormModal({ title, onClose, onSubmit, type, sources, categories, onAddSrc, onAddCat }: FormModalProps) {
   const [srcId, setSrc] = useState(sources?.[0]?.id || "");
   const [catId, setCat] = useState(categories?.[0]?.id || "");
   const [from, setFrom] = useState("");
@@ -627,7 +650,7 @@ function FormModal({ title, onClose, onSubmit, type, sources, categories, onAddS
   const submit = async () => {
     if (!valid) return;
     setLoading(true);
-    const d: any = { amount: Number(amount), description: desc, date };
+    const d: TransactionFormData = { amount: Number(amount), description: desc, date };
     if (type === "income") d.sourceId = srcId;
     if (type === "expense") d.categoryId = catId;
     if (type === "transfer") { d.fromCategoryId = from; d.toCategoryId = to; }
